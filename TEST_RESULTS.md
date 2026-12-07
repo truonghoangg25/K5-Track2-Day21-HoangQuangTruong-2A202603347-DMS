@@ -220,3 +220,7 @@ Cập nhật live G03 cùng ngày: 29 kiểm tra, 0 FAIL, 1 WARN phiên bản CV
 ## Checkpoint Thành viên B (08/12/2026)
 
 Đã tích hợp phân công của A và xác minh đúng bốn task B sau dry-run. CVAT 2.74.1 preflight 29 kiểm tra, 0 FAIL, 1 WARN và PASS xác thực. CRC và SHA-256 gói G03 cùng các tệp đầu vào gốc khớp. Bộ chuẩn 84 passed, 1 skipped. Bộ bonus/công cụ 52 passed. Offline rehearsal PASS. Hai job c1-r2 đang trống, timer chưa chạy.
+
+### Nhãn AI-assisted Thành viên B (08/12/2026)
+
+Gói G03 qua CRC, SHA-256 và hash của 20 tệp dữ liệu. Preflight CVAT 29 kiểm tra, 0 FAIL, 1 WARN phiên bản. Dry-run đối chiếu schema của 4 task B và 350 điểm. Bộ chuẩn 78 passed, 7 skipped, phần bonus/công cụ 56 passed. Offline rehearsal PASS. Kiểm offline của payload có 0 blocker. Live import cần `--apply`.

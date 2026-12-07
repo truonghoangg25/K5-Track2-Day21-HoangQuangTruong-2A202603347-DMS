@@ -24,14 +24,22 @@ def file_hash(path):
 
 
 def require_seal(seal_folder):
-    seal = json.loads((seal_folder / "manual-seal.json").read_text(encoding="utf-8"))
-    measured = json.loads((seal_folder / "coverage.json").read_text(encoding="utf-8"))
+    manual = seal_folder / "manual-seal.json"
+    if manual.is_file():
+        seal = json.loads(manual.read_text(encoding="utf-8"))
+        measured = json.loads((seal_folder / "coverage.json").read_text(encoding="utf-8"))
+    else:
+        seal = json.loads((seal_folder / "ai-overlap-seal.json").read_text(encoding="utf-8"))
+        if (seal.get("method") != "AI-assisted independent from provided source pixels"
+                or seal.get("manual_baseline") is not False):
+            raise ValueError("AI-assisted overlap provenance is missing")
+        measured = seal["coverage"]
     if (seal["scope"] != "G03 Member B independent c1-r2"
             or set(seal["exports"]) != NEEDED_ZIPS
             or not measured.get("pass")
             or (measured.get("frames_normalized"), measured.get("images_expected"),
                 measured.get("points_normalized")) != (480, 3, 150)):
-        raise ValueError("Manual seal or overlap coverage is incomplete")
+        raise ValueError("Seal or overlap coverage is incomplete")
     for title, hashes in seal["exports"].items():
         if file_hash(seal_folder / "overlap" / title) != hashes["clean_sha256"]:
             raise ValueError(f"Sealed overlap ZIP differs: {title}")

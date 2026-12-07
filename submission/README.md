@@ -18,13 +18,27 @@ Báo cáo ca khó, số liệu trước/sau, phân xử và hạn chế: [report
 | Thành viên | Vai trò | Đóng góp |
 |---|---|---|
 | A | Annotator c1, c3 · Data engineer / QC | Gán c1, c3 (video + landmark, có gợi ý MediaPipe rồi review từng điểm/keyframe); gom ZIP, `normalize`, `check`, `compare`; sửa các flag của c1, c3; viết `qc_input_*.yaml`, chạy `qc`. |
-| B · Hoàng Quang Trường · 2A202603347 | Thành viên 2 · Annotator độc lập c1-r2, annotator c2, reviewer và report | Đã đối chiếu phân công. Gán nhãn, review và phân xử đang chờ bằng chứng. |
+| B · Hoàng Quang Trường · 2A202603347 | Thành viên 2 · Annotator độc lập c1-r2, annotator c2, reviewer và report | Tạo và kiểm tra nhãn AI-assisted cho c1-r2 độc lập và c2, gồm ảnh LaPa. Tình trạng CVAT, review và phân xử được ghi trong báo cáo. |
 
 Nhóm chỉ có 2 thành viên nên việc phân xử bất đồng c1 do chính 2 người gán cùng làm (xem hạn chế trong `report.md`).
 
 ## Thứ tự phần B
 
-B làm c1-r2 hoàn toàn thủ công trước. Timer local chia hai phiên state và landmark. Khi có nhật ký thực tế và đủ hai bản xuất, công cụ `submission.tools.member_b seal-overlap` kiểm độ phủ 480 frame, 3 anchor và 150 điểm rồi ghi SHA-256. Sau checkpoint đó B mới chạy MediaPipe cho c2 tổng hợp và tự gán LaPa. Trên máy có nhiều task, lệnh export của B dùng `--manifest work/member-b/verified` để giữ đúng phạm vi.
+Theo ngoại lệ giảng viên đã xác nhận cho B, c1-r2 được gán độc lập từ pixel bằng OpenCV. C2 dùng OpenCV và MediaPipe local, gồm ảnh LaPa. Công cụ gợi ý của A vẫn giới hạn ở task gốc. Phần B không có baseline thời gian gán tay cho Bonus E.
+
+Trên máy B, dùng manifest lọc đúng bốn task. Tải MediaPipe FaceLandmarker float16 v1 vào thư mục model dùng chung. Cài OpenCV, MediaPipe và thư viện GL/EGL của bản phân phối để chạy FaceLandmarker.
+
+```bash
+python -m submission.tools.member_b prepare --out work/member-b/verified
+python -m submission.tools.member_b_ai draft --model /path/to/face_landmarker.task
+python -m submission.tools.member_b_ai import
+# Chỉ nhập sau khi có quyền --apply.
+python -m submission.tools.member_b_ai import --apply
+python -m submission.tools.member_b_export overlap
+python -m submission.tools.member_b_export before
+```
+
+Bản overlap phải có seal và SHA-256 trước khi mở nhãn c1 gốc của A. File QA có ảnh và tọa độ chỉ lưu local trong `work/member-b-ai/`. Công cụ xuất đặt ZIP đã lọc trong thư mục bàn giao.
 
 ## Lệnh chạy lại
 

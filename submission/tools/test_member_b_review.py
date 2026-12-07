@@ -1,6 +1,9 @@
+import hashlib
+import json
+
 import pytest
 
-from submission.tools.member_b_review import prepare_rows, require_seal, review_counts
+from submission.tools.member_b_review import NEEDED_ZIPS, prepare_rows, require_seal, review_counts
 
 
 def flag(clip, uid, frame, **review):
@@ -29,4 +32,26 @@ def test_complete_audit_requires_evidence_and_manual_reviewer_fields():
 
 def test_seal_required_before_reading_member_a_inputs(tmp_path):
     with pytest.raises(FileNotFoundError):
+        require_seal(tmp_path)
+
+
+def test_ai_seal_checks_coverage_and_zip_hashes(tmp_path):
+    overlap = tmp_path / "overlap"
+    overlap.mkdir()
+    exports = {}
+    for filename in NEEDED_ZIPS:
+        content = filename.encode()
+        (overlap / filename).write_bytes(content)
+        exports[filename] = {"clean_sha256": hashlib.sha256(content).hexdigest()}
+    seal = {
+        "scope": "G03 Member B independent c1-r2",
+        "method": "AI-assisted independent from provided source pixels",
+        "manual_baseline": False,
+        "coverage": {"pass": True, "frames_normalized": 480, "images_expected": 3, "points_normalized": 150},
+        "exports": exports,
+    }
+    (tmp_path / "ai-overlap-seal.json").write_text(json.dumps(seal))
+    require_seal(tmp_path)
+    next(overlap.iterdir()).write_bytes(b"changed")
+    with pytest.raises(ValueError, match="ZIP differs"):
         require_seal(tmp_path)
