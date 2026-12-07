@@ -223,4 +223,4 @@ Cập nhật live G03 cùng ngày: 29 kiểm tra, 0 FAIL, 1 WARN phiên bản CV
 
 ### Nhãn AI-assisted Thành viên B (08/12/2026)
 
-Gói G03 qua CRC, SHA-256 và hash của 20 tệp dữ liệu. Preflight CVAT 29 kiểm tra, 0 FAIL, 1 WARN phiên bản. Dry-run đối chiếu schema của 4 task B và 350 điểm. Bộ chuẩn 78 passed, 7 skipped, phần bonus/công cụ 56 passed. Offline rehearsal PASS. Kiểm offline của payload có 0 blocker. Live import cần `--apply`.
+Gói G03 qua CRC, SHA-256 và hash của 20 tệp dữ liệu. Preflight CVAT 29 kiểm tra, 0 FAIL, 1 WARN phiên bản. Dry-run đối chiếu schema của 4 task B và 350 điểm. Bộ chuẩn 78 passed, 7 skipped, phần bonus/công cụ 56 passed. Offline rehearsal PASS. Kiểm offline của payload có 0 blocker. Sau khi có quyền ghi, CVAT readback xác minh 4/4 task. Sáu ZIP thật qua chuẩn hóa và kiểm tra độ phủ. C2 AFTER xác minh chỉnh sửa 45 frame và 16 điểm. Geometry và Temporal trên AFTER có 0 cờ. QC nhóm chờ review và reference từ A.

@@ -18,7 +18,7 @@ Báo cáo ca khó, số liệu trước/sau, phân xử và hạn chế: [report
 | Thành viên | Vai trò | Đóng góp |
 |---|---|---|
 | A | Annotator c1, c3 · Data engineer / QC | Gán c1, c3 (video + landmark, có gợi ý MediaPipe rồi review từng điểm/keyframe); gom ZIP, `normalize`, `check`, `compare`; sửa các flag của c1, c3; viết `qc_input_*.yaml`, chạy `qc`. |
-| B · Hoàng Quang Trường · 2A202603347 | Thành viên 2 · Annotator độc lập c1-r2, annotator c2, reviewer và report | Tạo và kiểm tra nhãn AI-assisted cho c1-r2 độc lập và c2, gồm ảnh LaPa. Tình trạng CVAT, review và phân xử được ghi trong báo cáo. |
+| B · Hoàng Quang Trường · 2A202603347 | Thành viên 2 · Annotator độc lập c1-r2, annotator c2, reviewer và report | Gán độc lập c1-r2 và gán c2 có AI hỗ trợ. Nhập 4 task, rà soát và hiệu chỉnh c2, xuất 6 ZIP. Điền phiếu QC phần B và viết báo cáo. Review A và phân xử đang chờ hồ sơ nhóm. |
 
 Nhóm chỉ có 2 thành viên nên việc phân xử bất đồng c1 do chính 2 người gán cùng làm (xem hạn chế trong `report.md`).
 
@@ -36,6 +36,10 @@ python -m submission.tools.member_b_ai import
 python -m submission.tools.member_b_ai import --apply
 python -m submission.tools.member_b_export overlap
 python -m submission.tools.member_b_export before
+python -m submission.tools.member_b_refine
+# Ghi quyết định review c2 trước khi sửa trên CVAT.
+python -m submission.tools.member_b_refine --apply
+python -m submission.tools.member_b_export after
 ```
 
 Bản overlap phải có seal và SHA-256 trước khi mở nhãn c1 gốc của A. File QA có ảnh và tọa độ chỉ lưu local trong `work/member-b-ai/`. Công cụ xuất đặt ZIP đã lọc trong thư mục bàn giao.
