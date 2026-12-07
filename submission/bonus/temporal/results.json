@@ -1,0 +1,127 @@
+{
+  "scope": "synthetic case-level; predicted positive = any flag (including review)",
+  "repeats": 100,
+  "milliseconds_per_suite": {
+    "extension": 9.568,
+    "baseline": 6.332
+  },
+  "extension": {
+    "TP": 6,
+    "FP": 1,
+    "TN": 7,
+    "FN": 1,
+    "precision": 0.8571428571428571,
+    "recall": 0.8571428571428571,
+    "f1": 0.8571428571428571
+  },
+  "baseline": {
+    "TP": 3,
+    "FP": 2,
+    "TN": 6,
+    "FN": 4,
+    "precision": 0.6,
+    "recall": 0.42857142857142855,
+    "f1": 0.5
+  },
+  "cases": {
+    "blink": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "short_mouth": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "head_flicker": {
+      "defect": true,
+      "extension": [
+        "X_STATE_FLICKER"
+      ],
+      "baseline": []
+    },
+    "real_short_glance": {
+      "defect": false,
+      "extension": [
+        "X_STATE_FLICKER"
+      ],
+      "baseline": []
+    },
+    "slow_state_error": {
+      "defect": true,
+      "extension": [],
+      "baseline": []
+    },
+    "unknown_gap": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "outside_gap": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "broken_event": {
+      "defect": true,
+      "extension": [
+        "X_EVENT_GAP"
+      ],
+      "baseline": [
+        "EVENT_STATE_CONFLICT"
+      ]
+    },
+    "early_end": {
+      "defect": true,
+      "extension": [
+        "X_EVENT_EDGE"
+      ],
+      "baseline": [
+        "EVENT_STATE_CONFLICT"
+      ]
+    },
+    "stale_unknown": {
+      "defect": true,
+      "extension": [
+        "X_UNOBSERVED_EVENT"
+      ],
+      "baseline": [
+        "EVENT_UNKNOWN"
+      ]
+    },
+    "stale_outside": {
+      "defect": true,
+      "extension": [
+        "X_UNOBSERVED_EVENT"
+      ],
+      "baseline": []
+    },
+    "partial_start": {
+      "defect": false,
+      "extension": [],
+      "baseline": [
+        "EVENT_DURATION"
+      ]
+    },
+    "partial_end": {
+      "defect": false,
+      "extension": [],
+      "baseline": [
+        "EVENT_DURATION"
+      ]
+    },
+    "negative_control": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "clock_drift": {
+      "defect": true,
+      "extension": [
+        "X_PTS_DRIFT"
+      ],
+      "baseline": []
+    }
+  }
+}

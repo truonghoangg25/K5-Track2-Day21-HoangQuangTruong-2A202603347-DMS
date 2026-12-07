@@ -196,3 +196,17 @@ review_log statuses, one root cause → several flags, link caveat) and ends wit
 at in CVAT, usual fix) for the rules present. Every rule in `RULES` has help text (unit test). Rendered from
 `demo rehearse --mode offline` and checked in headless Chrome; samples in `examples/demo_offline/report_*.html`.
 Tests: 81 passed, 1 skipped; demo rehearse offline PASS.
+
+
+## Checkpoint học viên G03 (2026-12-07)
+
+| Check | Kết quả |
+|---|---|
+| Môi trường | Ubuntu WSL 2, Python 3.12.16, FFmpeg/FFprobe build 8.1.4, Docker Desktop, CVAT Community 2.74.1. |
+| Gói G03 và preflight offline | CRC và SHA-256 khớp. Ba video 640 × 480, CFR30, 480 frame/clip. Chín anchor tổng hợp và ba ảnh LaPa đúng kích thước theo manifest. Preflight: 24 PASS. |
+| CVAT local | Endpoint phiên bản đã phản hồi. Môi trường lab chưa có thông tin xác thực. Bốn lệnh dry-run liệt kê đủ 8 task; chưa thao tác ghi. |
+| `python -m pytest -q` | 84 passed, 1 skipped (CVAT live). |
+| `python -m dms_lab demo rehearse --mode offline` | PASS. |
+| Public fixture clean/corrupt | 0/8 cờ, khớp expected.json. Chạy lại cho CSV chuẩn hóa và issues.csv giống nhau. |
+| `python -m pytest -q submission/bonus submission/tools` | 38 passed. Runner bonus chạy được với public fixtures. |
+| QC G03 | Phiếu 54 mục chờ review. Hold cho Before và After do chưa có mẫu đã kiểm và reference đã phân xử. |

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>G03 · Hàng đợi review</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#16283b;background:#f3f5f6}
+body{max-width:1200px;margin:24px auto;padding:0 16px}
+header,section{background:white;border:1px solid #cad5dc;padding:16px;border-radius:8px;margin:12px 0}
+h1,h2{margin:0 0 12px}label,button,a{margin-right:8px}
+label{display:inline-block;margin-bottom:6px}button,select,input{font:inherit}
+button,a,select{cursor:pointer}input{width:6em}input[type=checkbox]{width:auto}
+main{display:grid;grid-template-columns:minmax(340px, 2fr) minmax(300px, 1fr);gap:12px}
+video,img{width:100%;max-height:56vh;background:#1a2731;object-fit:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid #d7dee2}
+.table{max-height:60vh;overflow:auto}
+.viewport{max-height:55vh;overflow:auto;position:relative;background:#16283b}.viewport[hidden]{display:none}
+canvas{display:block;max-width:none}
+@media(max-width:800px){main{display:block}}
+</style></head>
+<body><header><h1>G03 · Hàng đợi review</h1>
+<p>Gợi ý từ pixel mang trạng thái <code>PRELABEL_NOT_REVIEWED</code>. Quyết định và bằng chứng chính thức ghi trong <code>qc/review_log.csv</code>.</p>
+<label>Clip <select id="clip"></select></label><label>Rule <select id="rule"></select></label>
+<label>Mức độ <select id="severity"></select></label>
+<label><input type="checkbox" id="pending" checked> Chỉ mục chờ review</label>
+</header>
+<main><section><h2 id="counter"></h2><div class="table"><table><thead><tr><th>Clip</th><th>Frame</th><th>Rule</th><th>Trạng thái</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2 id="selected">Frame</h2>
+<button id="prev">‹ Frame</button><label>Frame <input type="number" min="0" max="479" id="number"></label>
+<button id="next">Frame ›</button><a id="cvat" hidden>Mở CVAT</a>
+<video id="video" muted playsinline hidden></video>
+<div id="viewport" class="viewport" hidden><canvas id="canvas" aria-label="Ảnh anchor"></canvas></div>
+<label id="zoomLabel" hidden>Thu phóng <input id="zoom" type="range" min="0.3" max="2" value="0.7" step="0.1"></label>
+<pre id="details"></pre><h2>Anchor tổng hợp</h2><div id="anchors"></div><h2>Ảnh LaPa · tự gán</h2><div id="real"></div></section></main>
+<script id="data" type="application/json">JSON_PAYLOAD</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById('data').textContent);
+const el = id => document.getElementById(id);
+const clips = [...new Set([...Object.keys(data.clips), ...data.rows.map(row => row.clip).filter(Boolean)])].sort();
+const video = el('video'), img = new Image(), canvas = el('canvas');
+let current = null, frame = 0, loadedClip = '';
+const option = (label, value) => new Option(label, value);
+for (const [id, values] of [['clip', clips], ['rule', [...new Set(data.rows.map(r => r.rule))].sort()],
+                            ['severity', [...new Set(data.rows.map(r => r.severity))].sort()]]) {
+  el(id).add(option('Tất cả', ''));
+  values.forEach(value => el(id).add(option(value, value)));
+  el(id).addEventListener('change', render);
+}
+el('pending').addEventListener('change', render);
+function render() {
+  const rows = data.rows.filter(r => ['clip', 'rule', 'severity'].every(k => !el(k).value || el(k).value === r[k]) &&
+    (!el('pending').checked || ['open', 'unresolved', 'PRELABEL_NOT_REVIEWED'].includes(r.status)));
+  el('counter').textContent = rows.length + ' mục';
+  el('rows').replaceChildren();
+  for (const row of rows) {
+    const tr = el('rows').insertRow();
+    tr.insertCell().textContent = row.clip;
+    const btn = document.createElement('button');
+    btn.textContent = row.frame === null ? 'Xem' : String(row.frame) + (row.end && Number(row.end) !== row.frame ? '–' + row.end : '');
+    btn.onclick = () => select(row);
+    tr.insertCell().append(btn);
+    tr.insertCell().textContent = row.rule;
+    tr.insertCell().textContent = row.status;
+  }
+}
+function select(row) {
+  current = row;
+  frame = row.frame ?? 0;
+  el('anchors').replaceChildren();
+  for (const anchor of data.anchors.filter(a => a.clip === row.clip)) {
+    const button = document.createElement('button');
+    button.textContent = anchor.frame;
+    button.onclick = () => select({...row, image: anchor.image, frame: anchor.frame});
+    el('anchors').append(button);
+  }
+  show();
+}
+function show() {
+  if (!current) return;
+  const clip = current.clip, image = current.image;
+  const hasVideo = !image && /^g03-c[1-3]$/.test(clip) && current.frame !== null;
+  el('selected').textContent = clip + (image ? ' · ' + image : hasVideo ? ' · frame ' + frame : '');
+  el('number').value = frame;
+  for (const id of ['prev', 'next', 'number']) el(id).disabled = !hasVideo;
+  el('viewport').hidden = !image; el('zoomLabel').hidden = !image; video.hidden = !hasVideo;
+  let detail = {issue: current.id, evidence: current.evidence};
+  if (hasVideo) {
+    if (clip !== loadedClip) {
+      loadedClip = clip;
+      video.src = data.media + '/' + clip + '.mp4';
+    }
+    if (video.readyState > 0) video.currentTime = (frame + .5) / 30;
+    detail = data.clips[clip]?.frames[frame] ?? detail;
+  } else if (image && /^[\w.-]+$/.test(image)) {
+    img.src = data.media + '/anchors/' + encodeURIComponent(image);
+    detail = data.anchors.find(a => a.image === image) ?? data.real.find(a => a.image === image) ?? detail;
+  }
+  if (image) detail = {...detail, skeleton_ids: data.ids};
+  el('details').textContent = JSON.stringify(detail, null, 2);
+  const task = data.tasks[(image ? 'landmark:' + clip.replace(/r$/, '') : 'state:' + clip)];
+  const f = image ? task?.frames.indexOf(image) : hasVideo ? frame : -1;
+  const job = task?.jobs.find(j => j.start <= f && f <= j.stop);
+  el('cvat').hidden = !job;
+  if (job) {
+    el('cvat').href = task.host + '/tasks/' + task.id + '/jobs/' + job.id + '?frame=' + f;
+    el('cvat').target = '_blank'; el('cvat').rel = 'noopener';
+  }
+}
+function draw() {
+  if (!img.complete || !img.naturalWidth || !current?.image) return;
+  const zoom = Number(el('zoom').value);
+  canvas.width = Math.round(img.naturalWidth * zoom);
+  canvas.height = Math.round(img.naturalHeight * zoom);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(zoom, zoom);
+  ctx.drawImage(img, 0, 0);
+  ctx.lineWidth = 2 / zoom;
+  ctx.font = (11 / zoom) + 'px sans-serif';
+  const anchor = data.anchors.find(a => a.image === current.image);
+  if (anchor?.box_xywh) {
+    ctx.strokeStyle = '#15f5d4';
+    ctx.strokeRect(...anchor.box_xywh);
+    ctx.fillStyle = '#15f5d4';
+    for (const p of anchor.points.filter(p => p.xy)) {
+      ctx.fillRect(p.xy[0] - 1, p.xy[1] - 1, 3, 3);
+      ctx.fillText(String(p.id), p.xy[0] + 3, p.xy[1] - 3);
+    }
+  }
+  const meta = data.real.find(a => a.image === current.image);
+  if (meta) {
+    const [x,y] = meta.center;
+    ctx.strokeStyle = '#15f5d4';
+    ctx.beginPath(); ctx.arc(x, y, meta.width / 2, 0, 2 * Math.PI); ctx.stroke();
+    el('viewport').scrollTo(x * zoom - el('viewport').clientWidth / 2,
+                            y * zoom - el('viewport').clientHeight / 2);
+  }
+}
+img.onload = draw;
+el('zoom').oninput = draw;
+for (const sample of data.real) {
+  const button = document.createElement('button');
+  button.textContent = sample.clip;
+  button.onclick = () => select({clip: sample.clip, image: sample.image, frame: 0});
+  el('real').append(button);
+}
+video.addEventListener('loadedmetadata', show);
+function move(n) { frame = Math.max(0, Math.min(479, n)); show(); }
+el('prev').onclick = () => move(frame - 1);
+el('next').onclick = () => move(frame + 1);
+el('number').onchange = () => move(Number(el('number').value));
+render();
+if (data.rows.length) select(data.rows[0]);
+</script></body></html>

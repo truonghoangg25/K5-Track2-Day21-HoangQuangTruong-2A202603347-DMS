@@ -1,0 +1,101 @@
+{
+  "scope": "synthetic case-level; predicted positive = any flag (including review)",
+  "repeats": 100,
+  "milliseconds_per_suite": {
+    "extension": 2.35,
+    "baseline": 0.773
+  },
+  "extension": {
+    "TP": 4,
+    "FP": 0,
+    "TN": 7,
+    "FN": 2,
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "f1": 0.8
+  },
+  "baseline": {
+    "TP": 0,
+    "FP": 0,
+    "TN": 7,
+    "FN": 6,
+    "precision": null,
+    "recall": 0.0,
+    "f1": 0.0
+  },
+  "cases": {
+    "valid": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "closed_eye": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "closed_mouth": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "swap_ids": {
+      "defect": true,
+      "extension": [
+        "X_EDGE_CROSS"
+      ],
+      "baseline": []
+    },
+    "reversed_arcs": {
+      "defect": true,
+      "extension": [
+        "X_POINT_ORDER"
+      ],
+      "baseline": []
+    },
+    "inner_outside": {
+      "defect": true,
+      "extension": [
+        "X_INNER_LIP"
+      ],
+      "baseline": []
+    },
+    "scaled_defect": {
+      "defect": true,
+      "extension": [
+        "X_INNER_LIP"
+      ],
+      "baseline": []
+    },
+    "tiny_escape": {
+      "defect": true,
+      "extension": [],
+      "baseline": []
+    },
+    "hidden_defect": {
+      "defect": true,
+      "extension": [],
+      "baseline": []
+    },
+    "scaled": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "pose": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "masked": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    },
+    "missing_coordinate": {
+      "defect": false,
+      "extension": [],
+      "baseline": []
+    }
+  }
+}
