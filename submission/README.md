@@ -22,6 +22,10 @@ Báo cáo ca khó, số liệu trước/sau, phân xử và hạn chế: [report
 
 Nhóm chỉ có 2 thành viên nên việc phân xử bất đồng c1 do chính 2 người gán cùng làm (xem hạn chế trong `report.md`).
 
+## Thứ tự phần B
+
+B làm c1-r2 hoàn toàn thủ công trước. Timer local chia hai phiên state và landmark. Khi có nhật ký thực tế và đủ hai bản xuất, công cụ `submission.tools.member_b seal-overlap` kiểm độ phủ 480 frame, 3 anchor và 150 điểm rồi ghi SHA-256. Sau checkpoint đó B mới chạy MediaPipe cho c2 tổng hợp và tự gán LaPa. Trên máy có nhiều task, lệnh export của B dùng `--manifest work/member-b/verified` để giữ đúng phạm vi.
+
 ## Lệnh chạy lại
 
 Chạy từ gốc repo, venv đã kích hoạt, gói `day21-g03-package.zip` đã giải nén, CVAT local đang chạy và `.env` có

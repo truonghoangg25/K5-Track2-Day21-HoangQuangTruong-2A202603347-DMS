@@ -216,3 +216,7 @@ Kiểm lại cùng ngày: 47 test bonus/công cụ PASS, gồm bộ kiểm CVAT 
 Kiểm lại chế độ làm sạch bản nộp: 48 test bonus/công cụ PASS. Ca ZIP thử nghiệm giữ nguyên annotation và keyframe outside, bỏ ID task, ID segment và URL job khỏi bản nộp, vẫn đối chiếu được tên task với clip. Không dùng ca thử làm nhãn G03.
 
 Cập nhật live G03 cùng ngày: 29 kiểm tra, 0 FAIL, 1 WARN phiên bản CVAT 2.74.1 và PASS xác thực. Tạo tuần tự 8 task sau dry-run. Xác minh trên server đạt 8/8 schema và mapping, 4 × 480 frame và 15 ảnh landmark. Kiểm tra chỉ đọc cho thấy 8/8 task còn trống. Sau khi tạo task, bộ chuẩn 84 passed, 1 skipped, bộ bonus/công cụ 48 passed và diễn tập offline PASS.
+
+## Checkpoint Thành viên B (08/12/2026)
+
+Đã tích hợp phân công của A và xác minh đúng bốn task B sau dry-run. CVAT 2.74.1 preflight 29 kiểm tra, 0 FAIL, 1 WARN và PASS xác thực. CRC và SHA-256 gói G03 cùng các tệp đầu vào gốc khớp. Bộ chuẩn 84 passed, 1 skipped. Bộ bonus/công cụ 52 passed. Offline rehearsal PASS. Hai job c1-r2 đang trống, timer chưa chạy.

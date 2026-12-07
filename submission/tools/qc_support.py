@@ -38,11 +38,13 @@ def write_json(path, obj):
         f.write("\n")
 
 
-def expected(manifest_dir, overlap):
+def expected(manifest_dir, overlap, *, clip=None):
+    if clip is not None and (clip != "g03-c2" or overlap):
+        raise ValueError("Member B clip scope accepts c2 main only; use --replica 2 for c1-r2")
     man = load_manifest(manifest_dir)
     if man.errors:
         raise ValueError("invalid G03 manifest")
-    clips = {"g03-c1"} if overlap else CLIPS
+    clips = {"g03-c1"} if overlap else {clip} if clip is not None else CLIPS
     suffix = "-r2" if overlap else ""
     tasks = {}
     images = {}
@@ -194,6 +196,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest", type=Path, default=Path("data/manifests"))
     p.add_argument("--replica", type=int, choices=(1, 2), default=1)
+    p.add_argument("--clip", choices=("g03-c2",), help="scope sanitize/coverage to Member B main c2")
     subs = p.add_subparsers(dest="cmd", required=True)
     for name in ("sanitize", "coverage", "review-log"):
         sub = subs.add_parser(name)
@@ -209,6 +212,8 @@ def main():
         sub.add_argument("after", type=Path)
         sub.add_argument("out", type=Path)
     a = p.parse_args()
+    if a.clip and (a.replica != 1 or a.cmd not in {"sanitize", "coverage"}):
+        p.error("--clip is supported for main c2 sanitize/coverage")
     if a.cmd == "review-log":
         rows = read(a.input)
         for row in rows:
@@ -218,7 +223,7 @@ def main():
     if a.cmd == "diff":
         write_json(a.out, diff(a.before, a.after))
         return 0
-    tasks, clips, images = expected(a.manifest, a.replica == 2 or a.cmd == "disagreements")
+    tasks, clips, images = expected(a.manifest, a.replica == 2 or a.cmd == "disagreements", clip=a.clip)
     if a.cmd == "sanitize":
         hashes = sanitize(a.input, a.out, tasks, strip_live_ids=a.strip_live_ids)
         print(f"{len(hashes)} annotations-only ZIPs, raw and clean SHA-256 recorded")

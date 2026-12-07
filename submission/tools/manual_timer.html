@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>c1-r2 · Timer gán thủ công</title>
+<style>
+:root { font:16px system-ui,sans-serif; color:#173246; background:#f2f6f8; }
+body { max-width:840px; margin:52px auto; padding:0 20px; }
+main { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; }
+section { background:#fff; border:1px solid #d3e0e7; border-radius:12px; padding:20px; }
+h1,h2 { margin:0 0 8px; } p { max-width:68ch; line-height:1.5; }
+time { display:block; font:700 2.35rem ui-monospace,monospace; margin:16px 0 8px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+button,a { font:inherit; border-radius:8px; padding:8px 11px; }
+button { border:1px solid #a4b8c5; background:#fff; color:#173246; cursor:pointer; }
+button:disabled { opacity:.49; cursor:default; }
+button[data-action="start"],#download { background:#145d62; color:white; border-color:#145d62; }
+a { color:#145d62; display:inline-block; padding-left:0; }
+footer { margin-top:20px; }
+#message { min-height:1.5em; }
+</style>
+</head>
+<body>
+<header><h1>c1-r2 · Gán thủ công</h1>
+<p>Bắt đầu timer khi thực sự gán. Bấm Pause khi nghỉ, Resume khi quay lại và Finish sau khi lưu nhãn trong CVAT.</p>
+</header>
+<main id="stages"></main>
+<footer><button id="download" type="button" disabled>Tải nhật ký gán thủ công</button><p id="message" role="status"></p></footer>
+<script id="jobs" type="application/json">TASK_LINKS</script>
+<script>
+"use strict";
+const phases = ["state", "landmark"];
+const actions = ["start", "pause", "resume", "finish"];
+const available = { ready: ["start"], running: ["pause", "finish"], paused: ["resume", "finish"], finished: [] };
+const phaseAfter = { start:"running", pause:"paused", resume:"running", finish:"finished" };
+
+function empty() {
+  return Object.fromEntries(phases.map(id => [id, {status:"ready", elapsed_ms:0, since:null, events:[]}]));
+}
+
+function elapsed(item, now) {
+  return item.elapsed_ms + (item.since === null ? 0 : Math.max(0, now - item.since));
+}
+
+function allowed(record, id, action) {
+  return available[record[id].status].includes(action) &&
+    (!["start", "resume"].includes(action) || !phases.some(other => other !== id && record[other].status === "running"));
+}
+
+function transition(record, id, action, now) {
+  if (!allowed(record, id, action)) throw Error("Thao tác chưa hợp lệ ở trạng thái hiện tại.");
+  const previous = record[id];
+  if (previous.events.length && now < Date.parse(previous.events.at(-1).at_utc)) {
+    throw Error("Đồng hồ máy đã lùi. Kiểm tra giờ máy trước khi tiếp tục.");
+  }
+  return {...record, [id]:{
+    status:phaseAfter[action],
+    elapsed_ms:elapsed(previous, now),
+    since:phaseAfter[action] === "running" ? now : null,
+    events:[...previous.events, {action, at_utc:new Date(now).toISOString()}],
+  }};
+}
+
+function duration(ms) {
+  const seconds = Math.floor(ms / 1000);
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(n => String(n).padStart(2, "0")).join(":");
+}
+
+const mount = document.getElementById("stages");
+const links = JSON.parse(document.getElementById("jobs").textContent);
+const message = document.getElementById("message");
+const download = document.getElementById("download");
+const storageKey = "dms-lab-G03-member-B-c1-r2-manual-v1";
+const nodes = {};
+let record = empty();
+let storageOk = true;
+function sync() {
+  try {
+    const data = localStorage.getItem(storageKey);
+    record = data === null ? empty() : JSON.parse(data);
+  } catch {
+    storageOk = false;
+    message.textContent = "Trình duyệt không đọc được bộ nhớ local cho timer. Mở lại bằng Chrome trên máy.";
+  }
+}
+sync();
+for (const id of phases) {
+  const section = document.createElement("section");
+  const title = document.createElement("h2");
+  title.textContent = id === "state" ? "State · 480 frame" : "Landmark · 3 ảnh";
+  const link = document.createElement("a");
+  link.textContent = "Mở job CVAT";
+  link.href = links[id];
+  link.target = "_blank";
+  link.rel = "noopener";
+  const timer = document.createElement("time");
+  const status = document.createElement("div");
+  const buttons = document.createElement("div");
+  buttons.className = "actions";
+  const handlers = {};
+  for (const action of actions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.action = action;
+    button.textContent = action[0].toUpperCase() + action.slice(1);
+    button.onclick = () => {
+      sync();
+      try {
+        if (!storageOk) throw Error("Bộ nhớ local đang lỗi.");
+        const changed = transition(record, id, action, Date.now());
+        localStorage.setItem(storageKey, JSON.stringify(changed));
+        record = changed;
+        message.textContent = "";
+      } catch (error) {
+        message.textContent = error.message;
+      }
+      render();
+    };
+    buttons.append(button);
+    handlers[action] = button;
+  }
+  section.append(title, link, timer, status, buttons);
+  mount.append(section);
+  nodes[id] = {timer, status, handlers};
+}
+function render() {
+  const names = {ready:"Chưa bắt đầu", running:"Đang tính giờ", paused:"Tạm nghỉ", finished:"Đã bấm Finish"};
+  for (const id of phases) {
+    const row = nodes[id];
+    row.timer.textContent = duration(elapsed(record[id], Date.now()));
+    row.status.textContent = names[record[id].status];
+    for (const action of actions) row.handlers[action].disabled = !storageOk || !allowed(record, id, action);
+  }
+  download.disabled = !storageOk || !phases.every(id => record[id].status === "finished");
+}
+download.onclick = () => {
+  sync();
+  if (!storageOk || !phases.every(id => record[id].status === "finished")) return;
+  const stages = Object.fromEntries(phases.map(id => [id, {active_ms:record[id].elapsed_ms, events:record[id].events}]));
+  const output = {schema:1, group:"G03", member:"B", clip:"g03-c1-r2", mode:"manual", stages,
+    active_total_ms:phases.reduce((sum,id) => sum + stages[id].active_ms, 0)};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(output,null,2) + "\n"], {type:"application/json"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "g03-c1-r2-manual-timing.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+window.addEventListener("storage", event => { if (event.key === storageKey) { sync(); render(); } });
+setInterval(render, 250);
+render();
+</script>
+</body>
+</html>
