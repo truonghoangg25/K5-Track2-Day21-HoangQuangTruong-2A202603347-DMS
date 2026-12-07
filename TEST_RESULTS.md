@@ -212,3 +212,5 @@ Tests: 81 passed, 1 skipped; demo rehearse offline PASS.
 | QC G03 | Phiếu 54 mục chờ review. Hold cho Before và After do chưa có mẫu đã kiểm và reference đã phân xử. |
 
 Kiểm lại cùng ngày: 47 test bonus/công cụ PASS, gồm bộ kiểm CVAT chỉ đọc với phản hồi API mô phỏng. CVAT local trả HTTP 200 ở endpoint phiên bản. Preflight live vẫn thiếu thông tin xác thực, nên chưa đối chiếu task live.
+
+Kiểm lại chế độ làm sạch bản nộp: 48 test bonus/công cụ PASS. Ca ZIP thử nghiệm giữ nguyên annotation và keyframe outside, bỏ ID task, ID segment và URL job khỏi bản nộp, vẫn đối chiếu được tên task với clip. Không dùng ca thử làm nhãn G03.

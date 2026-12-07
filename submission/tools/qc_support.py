@@ -60,7 +60,7 @@ def expected(manifest_dir, overlap):
     return tasks, clips, images
 
 
-def cleaned_archive(path, spec):
+def cleaned_archive(path, spec, *, strip_live_ids=False):
     with ZipFile(path) as z:
         members = z.infolist()
         if len(members) != 1 or members[0].filename != "annotations.xml":
@@ -69,16 +69,25 @@ def cleaned_archive(path, spec):
     doc = safe_xml.fromstring(raw, forbid_dtd=True)
     if doc.find(".//synthetic_fixture") is not None:
         raise ValueError(f"{path.name}: fixture marker detected")
+    task_meta = doc.find("./meta/task")
+    if task_meta is None or doc.find("./meta/job") is not None:
+        raise ValueError(f"{path.name}: expected a task-level export")
     pe = parse_xml(name, raw)
     kind, size, names = spec
     if (pe.task_name != path.stem or pe.job_id is not None or pe.kind != kind or pe.size != size
             or len(pe.images) != len(names) or {Path(im.name).name for im in pe.images} != names):
         raise ValueError(f"{path.name}: wrong task, frame count or anchor mapping")
-    if kind == "video" and (len(pe.tracks) != 1 or pe.tracks[0].label != "face_state"
-                            or not pe.tracks[0].boxes or any(
-                                b.attrs.get("driver_id") != "drv-g03" or b.attrs.get("role") != "driver"
-                                for b in pe.tracks[0].boxes)):
-        raise ValueError(f"{path.name}: expected one annotated drv-g03 driver track")
+    if kind == "video":
+        if len(pe.tracks) != 1 or pe.tracks[0].label != "face_state":
+            raise ValueError(f"{path.name}: expected one annotated drv-g03 driver track")
+        boxes = pe.tracks[0].boxes
+        # Some exporters omit immutable attributes on outside keyframes. A value that
+        # is present there must still agree with the driver identity of observed boxes.
+        observed = [box for box in boxes if not box.outside]
+        for key, value in (("driver_id", "drv-g03"), ("role", "driver")):
+            if (not observed or any(box.attrs.get(key) != value for box in observed)
+                    or any(box.attrs.get(key) not in (None, "", value) for box in boxes)):
+                raise ValueError(f"{path.name}: expected one annotated drv-g03 driver track")
     # True copies can still contain flagged landmarks. Preserve their annotations for BEFORE review.
     if kind == "images" and any(not im.shapes for im in pe.images):
         raise ValueError(f"{path.name}: an anchor has no annotation")
@@ -87,6 +96,12 @@ def cleaned_archive(path, spec):
         for child in list(parent):
             if child.tag in {"owner", "assignee"}:
                 parent.remove(child)
+    if strip_live_ids:
+        for node in task_meta.findall("id") + task_meta.findall("bugtracker"):
+            task_meta.remove(node)
+        for segment in task_meta.findall("./segments/segment"):
+            for node in segment.findall("id") + segment.findall("url"):
+                segment.remove(node)
     clean = xml.tostring(doc, encoding="utf-8", xml_declaration=True)
     reparsed = safe_xml.fromstring(clean, forbid_dtd=True)
     original = safe_xml.fromstring(raw, forbid_dtd=True)
@@ -96,11 +111,12 @@ def cleaned_archive(path, spec):
     return clean
 
 
-def sanitize(src, dst, tasks):
+def sanitize(src, dst, tasks, *, strip_live_ids=False):
     files = {p.stem: p for p in src.iterdir() if p.is_file() and not p.is_symlink() and p.suffix == ".zip"}
     if set(files) != set(tasks) or len(list(src.iterdir())) != len(tasks):
         raise ValueError(f"expected exact task ZIP set; missing={sorted(tasks.keys() - files.keys())}, extra={sorted(files.keys() - tasks.keys())}")
-    ready = {key: cleaned_archive(path, tasks[key]) for key, path in files.items()}
+    ready = {key: cleaned_archive(path, tasks[key], strip_live_ids=strip_live_ids)
+             for key, path in files.items()}
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.mkdir(exist_ok=False)
     hashes = {}
@@ -184,6 +200,9 @@ def main():
         sub.add_argument("input", type=Path)
         if name != "coverage":
             sub.add_argument("out", type=Path)
+        if name == "sanitize":
+            sub.add_argument("--strip-live-ids", action="store_true",
+                             help="drop server task/segment IDs and job URLs for the submission copy")
     for name in ("diff", "disagreements"):
         sub = subs.add_parser(name)
         sub.add_argument("before", type=Path)
@@ -201,7 +220,8 @@ def main():
         return 0
     tasks, clips, images = expected(a.manifest, a.replica == 2 or a.cmd == "disagreements")
     if a.cmd == "sanitize":
-        print(f"{len(sanitize(a.input, a.out, tasks))} annotations-only ZIPs, raw and clean SHA-256 recorded")
+        hashes = sanitize(a.input, a.out, tasks, strip_live_ids=a.strip_live_ids)
+        print(f"{len(hashes)} annotations-only ZIPs, raw and clean SHA-256 recorded")
     if a.cmd == "coverage":
         result = coverage(a.input, clips, images)
         print(json.dumps(result, indent=2))

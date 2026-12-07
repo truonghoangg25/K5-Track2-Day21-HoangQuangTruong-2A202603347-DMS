@@ -53,8 +53,10 @@ def main():
                      "status": r["status"], "rule": r["reason"], "severity": "proposal"})
     for r in issues:
         frame = r["source_frame_start"]
-        evidence = r.get("evidence_ref", "")
-        image = next((img for img in imgs.values() if img and img in evidence), "")
+        checker_ref = r.get("checker_ref") or r.get("evidence_ref", "")
+        evidence = r.get("evidence_ref") or checker_ref
+        image = next((img for key, img in imgs.items() if key.startswith(r["clip_id"] + ":")
+                      and img in checker_ref), "")
         if not image and (r.get("face_uid") or r.get("point_id") or r["clip_id"].endswith("r")):
             image = imgs.get(f"{r['clip_id']}:{frame}", "")
         rows.append({"clip": r["clip_id"], "frame": int(frame) if frame.isdigit() else None,

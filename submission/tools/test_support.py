@@ -4,6 +4,8 @@ from zipfile import ZipFile
 import pytest
 
 from dms_lab.config import load_config
+from dms_lab.cvat_adapter import parse_xml
+from dms_lab.manifests import Manifest
 from submission.tools.event_boundaries import boundary_rows
 from submission.tools.qc_support import cleaned_archive
 
@@ -62,3 +64,33 @@ def test_sanitize_refuses_task_mapping_change(tmp_path: Path):
         z.writestr("annotations.xml", '<annotations><version>1.1</version><meta><task><name>other-task</name><size>1</size></task></meta><image id="0" name="anchor.png" width="2" height="2"/></annotations>')
     with pytest.raises(ValueError, match="wrong task"):
         cleaned_archive(path, ("images", 1, {"anchor.png"}))
+
+
+def test_privacy_copy_preserves_outside_keyframe_and_name_mapping(tmp_path):
+    name = "day21-g03-state-g03-c1"
+    path = tmp_path / f"{name}.zip"
+    original = f"""<annotations><version>1.1</version><meta><task>
+      <id>24</id><name>{name}</name><size>2</size><mode>interpolation</mode>
+      <bugtracker>http://localhost:8080/tasks/24</bugtracker>
+      <segments><segment><id>31</id><start>0</start><stop>1</stop>
+      <url>http://localhost:8080/api/jobs/32</url></segment></segments>
+      <owner><email>test@example.test</email></owner>
+      </task></meta><track id="0" label="face_state">
+      <box frame="0" outside="0" keyframe="1" xtl="10" ytl="10" xbr="80" ybr="80">
+       <attribute name="role">driver</attribute><attribute name="driver_id">drv-g03</attribute>
+       <attribute name="eye">open</attribute></box>
+      <box frame="1" outside="1" keyframe="1" xtl="10" ytl="10" xbr="80" ybr="80"/>
+      </track></annotations>""".encode()
+    with ZipFile(path, "x") as z:
+        z.writestr("annotations.xml", original)
+    before = path.read_bytes()
+    local = cleaned_archive(path, ("video", 2, set()))
+    clean = cleaned_archive(path, ("video", 2, set()), strip_live_ids=True)
+    assert b"localhost" in local and b"<id>24</id>" in local
+    assert b"localhost" not in clean and b"example.test" not in clean
+    pe = parse_xml(name, clean)
+    assert pe.task_id is None and pe.segments == [(None, 0, 1)]
+    assert pe.tracks == parse_xml(name, original).tracks
+    man = Manifest(tmp_path, {"g03-c1": {}}, [], [], [])
+    assert man.clip_for_task(pe.task_id, pe.task_name) == "g03-c1"
+    assert path.read_bytes() == before
