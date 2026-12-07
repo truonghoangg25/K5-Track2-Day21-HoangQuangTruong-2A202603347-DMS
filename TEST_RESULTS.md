@@ -210,3 +210,5 @@ Tests: 81 passed, 1 skipped; demo rehearse offline PASS.
 | Public fixture clean/corrupt | 0/8 cờ, khớp expected.json. Chạy lại cho CSV chuẩn hóa và issues.csv giống nhau. |
 | `python -m pytest -q submission/bonus submission/tools` | 38 passed. Runner bonus chạy được với public fixtures. |
 | QC G03 | Phiếu 54 mục chờ review. Hold cho Before và After do chưa có mẫu đã kiểm và reference đã phân xử. |
+
+Kiểm lại cùng ngày: 47 test bonus/công cụ PASS, gồm bộ kiểm CVAT chỉ đọc với phản hồi API mô phỏng. CVAT local trả HTTP 200 ở endpoint phiên bản. Preflight live vẫn thiếu thông tin xác thực, nên chưa đối chiếu task live.

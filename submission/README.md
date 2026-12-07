@@ -23,8 +23,8 @@ python -m dms_lab qc --input qc/qc_input_after.yaml --before qc/qc_input_before.
 ## Các mốc cần nhãn thật
 
 - Lưu PAT trong `.env` ở gốc repo. Dùng `http://localhost:8080`. Chạy `python -m dms_lab preflight --config config/lab.yaml --cvat on` và kiểm tra `0 FAIL`, `PASS CVAT auth`.
-- Chạy tuần tự `python -m dms_lab create-tasks --clips c1 --apply`, đổi c1 thành c2 rồi c3, sau đó chạy `python -m dms_lab create-tasks --clips c1 --replica 2 --apply`. Bốn lệnh đã dry-run. Bản r2 cần người gán độc lập giữ kín với người gán c1 đến khi hoàn tất.
-- Kiểm thứ tự frame và schema trên CVAT. Hàng đợi local có thể nhận `--tasks data/manifests/tasks.json` sau khi xác minh mapping; mục LaPa có vị trí mặt cần gán, zoom và danh sách point ID. Giải thích cụm và visibility trong [STUDENT_LAB.md](../STUDENT_LAB.md#43-landmark-7-cụm-50-điểm-cùng-một-group).
+- Chạy `python -m submission.tools.cvat_verify --out work/cvat-g03-existing.json` để kiểm task hiện có. Sau đó chạy tuần tự `python -m dms_lab create-tasks --clips c1 --apply`, đổi c1 thành c2 rồi c3, sau đó chạy `python -m dms_lab create-tasks --clips c1 --replica 2 --apply`. Bốn lệnh đã dry-run. Bản r2 cần người gán độc lập giữ kín với người gán c1 đến khi hoàn tất.
+- Sau khi tạo, dùng `python -m submission.tools.cvat_verify --complete --out work/cvat-g03-verified.json` để đối chiếu 8 task, schema, media và các manifest local. Báo cáo giữ ở máy. Truyền `--tasks work/cvat-g03-verified.json` cho hàng đợi local để mở job và frame đã đối chiếu; mục LaPa có vị trí mặt cần gán, zoom và danh sách point ID. Giải thích cụm và visibility trong [STUDENT_LAB.md](../STUDENT_LAB.md#43-landmark-7-cụm-50-điểm-cùng-một-group).
 - Sau khi lưu lượt đầu, `python -m dms_lab export --out exports/before-raw`. Gom 6 ZIP từ người sở hữu từng task nếu nhóm dùng nhiều máy. Kiểm và làm sạch bản sao rồi chạy normalize và check.
 
 ```bash
