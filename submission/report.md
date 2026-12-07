@@ -28,4 +28,4 @@ Temporal đạt F1 0,857 trên 15 ca tổng hợp có nhãn theo ca. Geometry đ
 
 ## Bàn giao
 
-Máy có CVAT Community 2.74.1. Dry-run lập kế hoạch cho tám task với tên theo G03 và replica. Thông tin xác thực và kiểm tra schema/frame live vẫn là cổng trước khi gán. Cần 6 ZIP Before, 6 ZIP After và 2 ZIP overlap thật, vé review có bằng chứng và phiếu QC đủ người xác nhận để hoàn tất bài nhóm.
+CVAT Community 2.74.1 đã xác thực và tạo đủ tám task G03. Xác minh trực tiếp bốn task video có tổng 1.920 frame và bốn task landmark có tổng 15 ảnh, gồm bản c1-r2. Hàng đợi local có link đến sáu job chính. Cả tám task còn trống tại thời điểm bàn giao. Cần 6 ZIP Before, 6 ZIP After và 2 ZIP overlap thật, vé review có bằng chứng và phiếu QC đủ người xác nhận để hoàn tất bài nhóm.
