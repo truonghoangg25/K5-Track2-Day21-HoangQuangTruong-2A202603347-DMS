@@ -98,8 +98,8 @@ python -m dms_lab qc --form-template qc/qc_form.csv
 | `qc/review_log.csv` | 15 flag lượt 1: 12 `fixed`, 3 `false_positive`, đủ decision và evidence_ref (đã bỏ job ID / URL) |
 | `qc/agreement.json` | `compare --intersect` c1 **trước phân xử** |
 | `qc/agreement_after_adjudication.json`, `qc/adjudication_c1.md` | đồng thuận sau phân xử và quyết định từng bất đồng |
-| `qc/qc_input_before.yaml`, `qc/qc_input_after.yaml`, `qc/qc_summary.json` | mẫu số theo tầng, quyết định: before **Rework (batch)**, after **Release** |
-| `qc/qc_form.csv` | phiếu QC 3 (A1–A8, B1–B7 mỗi clip) |
+| `qc/qc_input_before.yaml`, `qc/qc_input_after.yaml`, `qc/qc_summary.json` | mẫu số theo tầng, quyết định: before **Rework (batch)**, after **Rework (batch)** (frame state 10,3 %) |
+| `qc/qc_form.csv` | phiếu QC 3 (A1–A8, B1–B7 mỗi clip); c1, c3 do A điền |
 | `bonus/e_ai_assist/` | Bonus E: gợi ý landmark và track trạng thái bằng MediaPipe chạy local |
 
 Không có ảnh, video, gói đề hay `.env` trong bài nộp.

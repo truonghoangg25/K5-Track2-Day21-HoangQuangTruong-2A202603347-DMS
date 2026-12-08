@@ -23,15 +23,15 @@
     }
   },
   "after": {
-    "decision": "Release",
+    "decision": "Rework (batch)",
     "reasons": [
-      "every layer <= 5%, no unresolved critical/systemic issue, review complete"
+      "error rate > 10% in layer(s) ['A_state_frames']"
     ],
     "rates": {
       "A_state_frames": {
         "n": 1440,
-        "confirmed_errors": 34,
-        "rate": 0.02361111111111111
+        "confirmed_errors": 149,
+        "rate": 0.10347222222222222
       },
       "A_landmark_points": {
         "n": 600,
@@ -43,7 +43,6 @@
         "confirmed_errors": 0,
         "rate": 0.0
       }
-    },
-    "caveat": "Decision on the checked sample only; not a product/Euro NCAP claim."
+    }
   }
 }
