@@ -1,0 +1,16 @@
+# Lượt 2 (exports/after, 6 ZIP gộp: c1, c3 của A sau sửa + c2 lượt 2 của B). check: 0 blocker, 0 error,
+# 5 review đều đã quyết trong qc/review_log.csv (2 event pending ở biên clip, 3 false_positive).
+# A_state_frames: lỗi đã biết nhưng nhóm quyết định không sửa:
+#   c1 phone_event=false trong khi gaze=unknown (18-33, 71-85; theo luật evidence không quan sát được -> unknown)
+#   c1 gaze=road còn trên keyframe 238-240 dù review_reason=ambiguous_target -> 34 frame.
+# A_landmark_points: 0 lỗi xác nhận. Bất đồng c1 với bản độc lập đã phân xử (qc/adjudication_c1.md):
+#   p32, p34 sửa theo B; p11-p13 và p23-p26 (f191) A xem lại và giữ -> reference_ok: true.
+# B_events: 5 event (c1: 1 confirmed + 1 pending, c3: 1 + 1, c2: 1), 0 lỗi.
+# review_complete: true — 15/15 flag lượt 1 có status, decision, evidence_ref (12 fixed, 3 false_positive).
+layers:
+  - {name: A_state_frames, sample_n: 1440, confirmed_errors: 34}
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 0}
+  - {name: B_events, sample_n: 5, confirmed_errors: 0, critical_unresolved: 0}
+permission_ok: true
+reference_ok: true
+review_complete: true

@@ -1,0 +1,13 @@
+# Lượt 1 (exports/before, 6 ZIP gộp). Lỗi ĐÃ XÁC NHẬN theo từng tầng, mẫu số riêng (không cộng).
+# A_state_frames: 3 clip x 480 frame. Lỗi = frame thuộc flag review/fix có thật trong qc/review_log.csv
+#   (REVIEW_FLAG: c1 188-193; c3 21-29, 174-192, 228-254, 296-329, 360-394 · thiếu partial_event: c1 466-479, c3 472-479)
+#   + thay đổi sau phân xử c1 với bản độc lập (gaze 18-33, 71-85; eyes_closed_event 188-193) -> 183 frame (hợp, không đếm trùng).
+# A_landmark_points: 12 ảnh x 50 điểm. Flag VISIBILITY_MIN c3 f319 = false_positive; 2 flag c2r chưa review (Người 2).
+# B_events: 9 event trong lượt 1; 4 event true nhưng ngắn hơn ngưỡng (c1 yawn 29f, eyes_closed 15f và 3f; c3 eyes_closed 15f).
+layers:
+  - {name: A_state_frames, sample_n: 1440, confirmed_errors: 183}
+  - {name: A_landmark_points, sample_n: 600, confirmed_errors: 0}
+  - {name: B_events, sample_n: 9, confirmed_errors: 4, critical_unresolved: 0}
+permission_ok: true
+reference_ok: true
+review_complete: true

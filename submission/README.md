@@ -91,11 +91,15 @@ python -m dms_lab qc --form-template qc/qc_form.csv
 | Đường dẫn | Nội dung |
 |---|---|
 | `manifest/` | `clips.csv`, `frame_map.csv` từ gói nhóm |
-| `exports/before/`, `exports/after/` | 6 ZIP annotations-only mỗi lượt (đã xoá username/email trong `<owner>`) |
-| `exports/overlap/` | 2 ZIP `day21-g03-*-g03-c1-r2` |
-| `normalized/` | đầu ra `normalize` từ `exports/after/` |
-| `qc/before/`, `qc/after/` | `issues.csv`, `summary.json`, `report.html` |
-| `qc/review_log.csv`, `qc/agreement.json`, `qc/qc_form.csv`, `qc/qc_summary.json` | review, đồng thuận, phiếu QC, quyết định |
+| `exports/before/`, `exports/after/` | 6 ZIP annotations-only mỗi lượt. Bản nộp tạo bằng `python -m submission.tools.qc_support --manifest submission/manifest sanitize <export gốc> <đích> --strip-live-ids`: bỏ owner/assignee, ID task/segment và URL job CVAT; payload nhãn được kiểm không đổi. SHA-256 gốc/sạch trong `exports/*.sha256.json` |
+| `exports/overlap/` | 2 ZIP `day21-g03-*-g03-c1-r2` (sanitize với `--replica 2`) |
+| `normalized/` | đầu ra `normalize --manifest submission/manifest` từ `exports/after/` đã bỏ ID (kết quả trùng bản chạy trên ZIP gốc) |
+| `qc/before/`, `qc/after/` | `issues.csv`, `summary.json`, `report.html` chạy lại từ ZIP đã bỏ ID (cùng issue ID, không còn liên kết CVAT) |
+| `qc/review_log.csv` | 15 flag lượt 1: 12 `fixed`, 3 `false_positive`, đủ decision và evidence_ref (đã bỏ job ID / URL) |
+| `qc/agreement.json` | `compare --intersect` c1 **trước phân xử** |
+| `qc/agreement_after_adjudication.json`, `qc/adjudication_c1.md` | đồng thuận sau phân xử và quyết định từng bất đồng |
+| `qc/qc_input_before.yaml`, `qc/qc_input_after.yaml`, `qc/qc_summary.json` | mẫu số theo tầng, quyết định: before **Rework (batch)**, after **Release** |
+| `qc/qc_form.csv` | phiếu QC 3 (A1–A8, B1–B7 mỗi clip) |
 | `bonus/e_ai_assist/` | Bonus E: gợi ý landmark và track trạng thái bằng MediaPipe chạy local |
 
 Không có ảnh, video, gói đề hay `.env` trong bài nộp.

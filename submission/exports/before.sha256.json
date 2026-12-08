@@ -1,0 +1,26 @@
+{
+  "day21-g03-landmark-g03-c1.zip": {
+    "raw_sha256": "54de248e09f42b2af51d86d180721e4bb16e6d81a40234e650a8855e157ffe04",
+    "clean_sha256": "96a3ae18ecc4e4382e0f0e85f7ea6fad4717a46ac8d9a452fb9959fd59a3e20c"
+  },
+  "day21-g03-landmark-g03-c2.zip": {
+    "raw_sha256": "2e5d18a505ea2f2ae4d4b382829c7f91a0f3784f573750ab1527eee9d754fdf1",
+    "clean_sha256": "99a3a9303da42debdd1b5f8628d06239c31dcae6971846344e3aa4bb3016bbfc"
+  },
+  "day21-g03-landmark-g03-c3.zip": {
+    "raw_sha256": "042965bbbcb928ad5d6076718792ce1d840ac5563ac0d5e7531f7ba435bd2b16",
+    "clean_sha256": "4f595418ef605cf7ae6bb79b25dd762b86d9c91c0007e88d4227969ad0420caf"
+  },
+  "day21-g03-state-g03-c1.zip": {
+    "raw_sha256": "ad7680e7d0a177be0e45eff05e2a7eadb0c529d57cfca8d7c67c4344a01058ec",
+    "clean_sha256": "cf2d0c24cd7895152305054b755d6ba379d9d650bcf36d1a1dbe34de5472cdec"
+  },
+  "day21-g03-state-g03-c2.zip": {
+    "raw_sha256": "e552bef821d22a8c69519fc9820dca7e869208b6dc3f4deb70d90acb45dae315",
+    "clean_sha256": "c77179b4131f82b8cddcc52c9341042df8d99894a939fd127edec34179573257"
+  },
+  "day21-g03-state-g03-c3.zip": {
+    "raw_sha256": "01d557cb14339d9ccdcd1f46db8ec310851a03a04f631c90233d07ec2530b8aa",
+    "clean_sha256": "d0529d078bbe505bb5bda797e832c8d6c793a36a1d5b67a5f92794a3950dfe02"
+  }
+}
