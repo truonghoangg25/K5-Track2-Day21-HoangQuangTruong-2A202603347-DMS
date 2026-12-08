@@ -18,7 +18,7 @@ Báo cáo ca khó, số liệu trước/sau, phân xử và hạn chế: [report
 | Thành viên | Vai trò | Đóng góp |
 |---|---|---|
 | A | Annotator c1, c3 · Data engineer / QC | Gán c1, c3 (video + landmark, có gợi ý MediaPipe rồi review từng điểm/keyframe); gom ZIP, `normalize`, `check`, `compare`; sửa các flag của c1, c3; viết `qc_input_*.yaml`, chạy `qc`. |
-| B · Hoàng Quang Trường · 2A202603347 | Thành viên 2 · Annotator độc lập c1-r2, annotator c2, reviewer và report | Gán độc lập c1-r2 và gán c2 có AI hỗ trợ. Nhập 4 task, rà soát và hiệu chỉnh c2, xuất 6 ZIP. Điền phiếu QC phần B và viết báo cáo. Review A và phân xử đang chờ hồ sơ nhóm. |
+| B · Hoàng Quang Trường · 2A202603347 | Thành viên 2 · Annotator c1-r2 và c2 · Reviewer | Gán độc lập c1-r2 và gán c2 có AI hỗ trợ. Rà soát hai cờ c2r, hiệu chỉnh c2 và bàn giao 6 ZIP. Đối chiếu agreement c1, đề xuất cách phân xử, điền phiếu QC 54 dòng và viết báo cáo. |
 
 Nhóm chỉ có 2 thành viên nên việc phân xử bất đồng c1 do chính 2 người gán cùng làm (xem hạn chế trong `report.md`).
 

@@ -1,84 +1,40 @@
-# G03 · Báo cáo Thành viên B
+# G03 · Báo cáo QC
 
-## Phạm vi
+**Người 2** Hoàng Quang Trường (2A202603347). Phạm vi gán nhãn gồm c2 và c1-r2 độc lập, tổng cộng 960 frame, 7 ảnh và 350 landmark. **Người 1 (A)** gán c1 và c3 (960 frame, 8 ảnh, 400 landmark) và làm data engineer / QC. Gói G03 gồm ba clip mô phỏng 30 fps và ba ảnh LaPa. Hai người chạy CVAT riêng. Bản c1-r2 đã được niêm phong SHA-256 trước khi đối chiếu với c1 của A.
 
-Hoàng Quang Trường (2A202603347) phụ trách c1-r2 độc lập, c2, review QC và báo cáo. Gói G03 qua kiểm tra CRC, SHA-256 và hash của 20 tệp dữ liệu. Video c1 và c2 đều 640 × 480, CFR 30 fps, 480 frame. C2 là video mô phỏng thang xám. Preflight CVAT local 2.74.1 có 29 kiểm tra, 0 FAIL và 1 WARN phiên bản.
+## Ca khó và kết quả trước/sau
 
-Theo ngoại lệ giảng viên được người dùng xác nhận, c1-r2 dùng OpenCV độc lập từ pixel. C2 dùng OpenCV và MediaPipe FaceLandmarker chạy local. FaceLandmarker được dùng để bổ sung điểm mắt ở anchor quay ngang trong bản đầu và ước lượng landmark cho mặt đã chỉ định trong ảnh LaPa. Bản c1-r2 đã niêm phong hai ZIP với SHA-256 trước khi kiểm tra nhãn c1 của A trên server.
+- **c2 quay ngang.** Độ mở mí ở frame 253–280 và 305–321 đo được 23 px, bằng mốc mở trên clip. Đã sửa 45 frame từ mắt `unknown` sang `open` và hiệu chỉnh 16 điểm mí ở anchor 261 theo đường bao ảnh. Gaze vẫn `unknown` khi chưa thấy rõ đích nhìn. Đoạn 53–63 là `outside`. Sự kiện nhìn điện thoại giữ mốc 99–128, đủ 30 frame.
+- **c2r đeo kính tối.** Cả hai tròng kính che mắt. Giữ 16 điểm ước lượng ở `occluded` với lý do `sunglasses`, dựa vào lưới mặt và vùng tròng kính. Hai cờ `VISIBILITY_MIN` được B ghi `false_positive` trong review log.
+- **c1 và c3 sát ngưỡng.** Lượt 1 có 4 event `true` nhưng ngắn hơn ngưỡng: c1 ngáp 29 frame, nhắm mắt 15 và 3 frame; c3 nhắm mắt 15 frame (ca 15/16 frame). A xem frame kề rồi đặt event `false`, state giữ nguyên. Các đoạn ngắn bị cắt ở cuối clip (c1 466–479, c3 472–479) được đánh `partial_event`, đưa vào `pending` và loại khỏi phép đo event dương tính.
+- **c3 bị che.** Mắt và miệng bị che ở 228–254, 296–329, 360–394; state đặt `unknown` nhưng event vẫn để `false` (xem mục QC).
 
-## Nhãn đã lưu và kiểm tra lại
-
-| Phần việc | Độ phủ từ ZIP CVAT chuẩn hóa | Ca cần chú ý |
+| Phạm vi | BEFORE | AFTER |
 |---|---|---|
-| c1-r2 state | 480 frame, 1 track tài xế | Nhắm mắt 18–33 đủ 16 frame. Đoạn 466–479 chạm cuối clip và có trạng thái pending. |
-| c1-r2 landmark | 3 ảnh tổng hợp, 3 box, 21 skeleton, 150 điểm | Đủ 50 ID theo thứ tự khóa học trên mỗi ảnh. |
-| c2 state | 480 frame, 1 track tài xế, 11 frame outside | Frame 53–63 mất mặt. Nhìn điện thoại 99–128 đủ 30 frame, có màn hình, tay cầm và hướng nhìn. |
-| c2 landmark | 4 ảnh, 4 box, 28 skeleton, 200 điểm | Hai mắt LaPa có 16 điểm ước lượng dưới kính tối, đánh `occluded` với lý do `sunglasses`. |
+| c2, kiểm từ ZIP CVAT | 480 frame, 4 ảnh và 200 điểm. Có 2 cờ review, 0 error và 0 blocker. | Cùng độ phủ và số cờ. Đã xác minh 45 frame và 16 điểm hiệu chỉnh. Hai cờ còn lại là ca kính tối. |
+| G03, 6 ZIP gộp (1440 frame, 12 ảnh, 600 điểm) | 15 cờ: 0 blocker, 4 error, 11 review. | 5 cờ: 0 blocker, 0 error, 5 review (2 pending ở biên clip, 3 `VISIBILITY_MIN` false positive). Review log: 12 `fixed`, 3 `false_positive`. |
 
-Đã nhập và đọc lại 4/4 task. BEFORE, AFTER và OVERLAP có 2 ZIP annotation-only mỗi lượt. Checker đọc đúng toàn bộ frame và ID dự kiến.
+## Đồng thuận và cách phân xử c1
 
-## Rà soát c2 trước và sau
+Theo `qc/agreement.json` (trước phân xử), có bất đồng ở 54/480 frame (11,25%). Trong đó 54 frame có `gaze=road` ở bản A và `gaze=unknown` ở bản B. Hai mắt, eye tổng hợp, mouth và head khớp 100% trên các giá trị được tính. Một event nhắm mắt ghép khớp tại 18–33, lệch 0 frame ở cả hai biên. Mỗi bản có một đoạn pending bị loại khỏi phép đo. Đủ 150 điểm trên ba ảnh và khớp visibility. Có 133/150 điểm trong dung sai và 17 điểm vượt ±5 px mỗi trục.
 
-Đường bao mí ở hai đoạn quay ngang 253–280 và 305–321 cho độ mở 23 px, khớp mốc mở thực đo 23 px. Đã sửa `eye_left`, `eye_right` và `eye` thành `open` ở 45 frame và cập nhật `eyes_closed_event=false`. Gaze ở các đoạn đó vẫn `unknown` vì thiếu căn cứ về đích nhìn. Ở anchor 261, đã hiệu chỉnh 16 điểm mắt theo contour từ pixel. Độ chênh lớn nhất giữa điểm cũ và contour đo là 6,01 px theo khoảng cách Euclid.
+Khi phân xử, hai người xem lại ảnh và các frame kề rồi ghi bằng chứng cho từng quyết định (`qc/adjudication_c1.md`). Gaze khi nhắm mắt theo B (`unknown`, thiếu bằng chứng về đích nhìn); `eyes_closed_event` ở 188–193 theo B (`unknown` khi eye không quan sát được). Với landmark, xem đường viền và vị trí tương đối tại anchor 28, 81 và 191: p32, p34 (viền môi trên 2/6, 4/6) sửa theo B; chóp mũi p11–p13 và mi mắt phải p23–p26 ở anchor 191 A xem lại và giữ. Sau phân xử 140/150 điểm trong dung sai (`qc/agreement_after_adjudication.json`). Lệch có hệ thống ở môi trên và chóp mũi cho thấy A đã giữ vị trí kế thừa từ bản nháp MediaPipe (hiệu ứng neo).
 
-| Kiểm tra | BEFORE | AFTER |
-|---|---:|---:|
-| Frame / ảnh / điểm | 480 / 4 / 200 | 480 / 4 / 200 |
-| Cờ blocker / error | 0 / 0 | 0 / 0 |
-| Cờ review từ checker cơ bản | 2 | 2 |
-| Event phone đã xác nhận | 1 | 1 |
+## Quyết định QC
 
-Hai cờ `VISIBILITY_MIN` được rà soát, giữ lại vì kính che cả hai mắt. Cả hai phản ánh ngưỡng đếm điểm visible và không được tính thành lỗi nhãn xác nhận. Có 0 cờ checker được giải quyết, 0 cờ mới và 2 cờ còn lại. Review ảnh và video phát hiện ba vấn đề bổ sung, gồm hai đoạn state và một anchor, đã sửa và kiểm tra trên bản xuất AFTER. Geometry và Temporal trên AFTER đều có 0 cờ. Sai số vị trí landmark vẫn cần reference đã phân xử.
-
-## Review nhóm, QC và hạn chế
-
-Đã ghi hai quyết định cho cờ c2 và ba sửa đổi có bằng chứng trong review log. Phiếu QC cập nhật 18 mục c2 và c2r, để mở bốn mục cần xác minh thêm. Hồ sơ 13 dòng review của A, agreement c1, adjudication và quyết định QC nhóm là **PENDING**. Kết quả kiểm tra độ phủ và cờ checker chưa cho phép tính độ chính xác hay tỷ lệ lỗi của toàn nhóm.
-
-Thời gian chạy công cụ tạo payload và preview local là 3.052 giây trong lần ghi bằng chứng. Không có baseline gán tay để làm thí nghiệm Bonus E. Hai annotator cần cùng đối chiếu bất đồng c1 khi có bản của A.
-
-## Kết quả nhóm (cập nhật sau khi gộp hồ sơ A và B)
-
-Phần trên là báo cáo của B viết trước khi có hồ sơ của A; các mục "PENDING" được trả lời ở đây.
-
-### Kiểm tra tự động trước / sau (6 ZIP gộp, 3 clip, 12 ảnh)
-
-| | BEFORE | AFTER |
-|---|---:|---:|
-| Frame / ảnh / điểm | 1440 / 12 / 600 | 1440 / 12 / 600 |
-| Blocker / error / review | 0 / 4 / 11 | 0 / 0 / 5 |
-| Event (confirmed + pending) | 9 | 5 |
-
-15 flag lượt 1 đều có quyết định trong `qc/review_log.csv`: 12 `fixed`, 3 `false_positive`. 4 error là event true
-nhưng ngắn hơn ngưỡng (c1 yawn 29 frame, eyes_closed 15 và 3 frame; c3 eyes_closed 15 frame), đã đặt false.
-5 flag còn lại ở AFTER: 2 event chạm cuối clip (pending, `partial_event`), 3 `VISIBILITY_MIN` false positive.
-
-### Đồng thuận c1 và phân xử
-
-`qc/agreement.json` (trước phân xử): eye_left, eye_right, eye, mouth, head trùng 100 % (kappa 1,0); event
-eyes_closed 18–33 trùng từng frame; landmark 133/150 điểm trong ±5 px, NME 0,0101. Bất đồng ở gaze khi nhắm mắt và
-các event phụ thuộc (54/480 frame) và 17 điểm landmark. Quyết định từng mục trong `qc/adjudication_c1.md`;
-sau phân xử 140/150 điểm trong dung sai (`qc/agreement_after_adjudication.json`). Lệch có hệ thống ở môi trên và
-chóp mũi cho thấy A đã giữ vị trí kế thừa từ bản nháp MediaPipe (hiệu ứng neo), một hạn chế của Bonus E.
-
-### Quyết định QC (mẫu số riêng từng tầng)
+Tỉ lệ lỗi đã xác nhận theo từng tầng, mẫu số riêng (`qc/qc_input_*.yaml`, `qc/qc_summary.json`):
 
 | Tầng | BEFORE | AFTER |
 |---|---:|---:|
-| Frame state (n = 1440) | 183 lỗi · 12,7 % | 149 lỗi · 10,3 % |
+| Frame state (n = 1440) | 183 · 12,7 % | 149 · 10,3 % |
 | Điểm landmark (n = 600) | 0 % | 0 % |
-| Event (n = 9 / 5) | 4 lỗi · 44 % | 0 % |
+| Event (n = 9 / 5) | 4 · 44 % | 0 % |
 | **Quyết định** | **Rework (batch)** | **Rework (batch)** |
 
-AFTER vẫn Rework vì 149 frame state sai đã xác nhận nhưng không sửa trước hạn nộp: event để `false` khi bằng chứng
-không quan sát được (guideline §4.2 yêu cầu `unknown`) ở c3 (mắt bị che / lệch 174–192, 228–254; miệng bị che
-296–329, 360–394; gaze 228–254) và c1 (phone_event khi gaze unknown 18–33, 71–85; gaze ở 238–240). Checker cơ bản
-không bắt trường hợp event `false` dưới bằng chứng không quan sát được, nên lỗi này chỉ lộ ra khi đối chiếu bản độc
-lập và rà theo guideline. Sửa các đoạn trên đưa tầng state về 0 % và đủ điều kiện Release.
+AFTER vẫn Rework vì 149 frame state sai đã xác nhận nhưng không sửa trước hạn nộp: event để `false` khi bằng chứng không quan sát được (guideline §4.2 yêu cầu `unknown`) ở c3 (mắt 174–192, 228–254; miệng 296–329, 360–394; gaze 228–254) và c1 (`phone_event` khi gaze `unknown` 18–33, 71–85; gaze còn `road` ở 238–240). Checker cơ bản không bắt trường hợp event `false` dưới bằng chứng không quan sát được, nên lỗi này lộ ra khi đối chiếu bản độc lập và rà theo guideline. Sửa các đoạn trên đưa tầng state về 0 % và đủ điều kiện Release.
 
-### Hạn chế
+## Hạn chế
 
-* Nhóm 2 người: người phân xử c1 là chính annotator A, không có người thứ ba trung lập.
-* Bản nháp MediaPipe (A) không biết che khuất và gắn giá trị event trên mọi keyframe box (10 frame/lần); cả hai gây
-  lỗi lượt 1 (event không đổi theo state đã sửa) và lỗi còn lại ở AFTER.
-* Không có baseline thời gian gán tay nên Bonus E không có số đo thời gian; c3 và ảnh LaPa không có bản độc lập nên vị
-  trí landmark và biên event ở đó chỉ được một người review.
+Agreement đo mức giống nhau giữa hai người gán trên một clip tổng hợp, ba anchor và một event đủ điều kiện; c3, c2 và ảnh LaPa không có bản độc lập. Hai người gán cũng là người phân xử nên thiếu người đánh giá thứ ba. Ca kính che còn phụ thuộc khả năng ước lượng vị trí. Gói dữ liệu không có gold đã phân xử để tính accuracy. C1-r2 được gán độc lập có AI hỗ trợ theo ngoại lệ đã xác nhận. Bản nháp MediaPipe của A không biết che khuất và gắn giá trị event trên mọi keyframe box, gây lỗi lượt 1 và phần lỗi còn lại ở AFTER. Bonus E thiếu baseline gán tay hợp lệ.
+
+Phiếu QC ghi đủ 54 dòng: 41 `pass`, 3 `fail` (c1 B6, c3 A3, c3 B6: event dưới bằng chứng không quan sát được), 4 `n/a` và 6 mục để trống vì không có bản đối chiếu (c3 A2, A7, B3, B4; A7 của c1r, c3r). Căn cứ và phạm vi mẫu được ghi theo từng dòng.

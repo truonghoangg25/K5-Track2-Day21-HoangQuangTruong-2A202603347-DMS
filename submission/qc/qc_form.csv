@@ -17,24 +17,24 @@ B,B7,g03-c1,,pass,,"normalized/events.csv từ exports/after, guideline dms-lab-
 A,A6,g03-c1r,,pass,,"qc/after: 0 flag cho g03-c1r; 50 ID, 7 cụm cùng group",A,2026-12-08,1cd8a9d3deb2
 A,A7,g03-c1r,,,,,,,1cd8a9d3deb2
 A,A8,g03-c1r,,pass,,"face_uid=g03-c1r-drv, role=driver, box quanh mặt chỉ định (740, 800); licence LaPa giảng dạy",A,2026-12-08,1cd8a9d3deb2
-A,A1,g03-c2,,,,,,,1cd8a9d3deb2
-A,A2,g03-c2,,,,,,,1cd8a9d3deb2
-A,A3,g03-c2,,,,,,,1cd8a9d3deb2
-A,A4,g03-c2,,,,,,,1cd8a9d3deb2
-A,A5,g03-c2,,,,,,,1cd8a9d3deb2
-A,A6,g03-c2,,,,,,,1cd8a9d3deb2
-A,A7,g03-c2,,,,,,,1cd8a9d3deb2
-A,A8,g03-c2,,,,,,,1cd8a9d3deb2
-B,B1,g03-c2,,,,,,,1cd8a9d3deb2
-B,B2,g03-c2,,,,,,,1cd8a9d3deb2
-B,B3,g03-c2,,,,,,,1cd8a9d3deb2
-B,B4,g03-c2,,,,,,,1cd8a9d3deb2
-B,B5,g03-c2,,,,,,,1cd8a9d3deb2
-B,B6,g03-c2,,,,,,,1cd8a9d3deb2
-B,B7,g03-c2,,,,,,,1cd8a9d3deb2
-A,A6,g03-c2r,,,,,,,1cd8a9d3deb2
-A,A7,g03-c2r,,,,,,,1cd8a9d3deb2
-A,A8,g03-c2r,,,,,,,1cd8a9d3deb2
+A,A1,g03-c2,,pass,,480 frame chuẩn hóa. Enum hợp lệ ở 469 frame có mặt.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A2,g03-c2,,pass,,Đo contour mắt của clip. Mốc đóng/mở 6/23 px. Kiểm lại 45 frame quay ngang.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A3,g03-c2,,n/a,,Chưa đủ bằng chứng. CVAT và ZIP AFTER khớp 11 frame outside (53–63). Chưa có kiểm riêng che khuất toàn clip.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A4,g03-c2,,pass,,Manifest nguồn ghi simulated_gray.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A5,g03-c2,,pass,,Mọi frame quan sát được có unknown đều có can_review và lý do.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A6,g03-c2,,pass,,"Mỗi ảnh tổng hợp có 1 mặt tài xế, 7 skeleton và 50 ID theo normalize.",B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A7,g03-c2,,pass,,Geometry AFTER của ba anchor c2 không phát cờ. Đã đối chiếu đường mí từ pixel và sửa 16 điểm tại anchor 261. Chưa đo sai số toàn bộ với reference.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A8,g03-c2,,pass,,Một tài xế được kiểm trong export. Manifest nguồn có permission_ref.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B1,g03-c2,,pass,,Phone 99–128 nằm trong 0–479.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B2,g03-c2,,pass,,Phone 30 frame ở CFR 30 fps.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B3,g03-c2,,pass,,"Phone=true 99–128 và false ở 98, 129. Máy, tay cầm và hướng nhìn có bằng chứng pixel.",B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B4,g03-c2,,n/a,,Chưa đủ bằng chứng. Self-check và ZIP AFTER xác nhận phone 99–128. Thiếu bản đối chiếu để đo event bỏ sót hoặc thừa của c2.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B5,g03-c2,,pass,,Không có event cùng loại chồng nhau. Đã đối chiếu lần lưu CVAT và ZIP AFTER.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B6,g03-c2,,pass,,Frame 53–63 outside. CSV chuẩn hóa state/event về unknown. Unknown không được dùng nối event.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+B,B7,g03-c2,,pass,,Sự kiện phone giữ đúng mốc từ BEFORE đến AFTER và được xác minh trên export thực tế.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A6,g03-c2r,,pass,,"LaPa đủ 1 mặt, 7 skeleton, 50 ID. Hai mắt có 16 điểm occluded và lý do sunglasses.",B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A7,g03-c2r,,n/a,"VISIBILITY_MIN-85b6d69986,VISIBILITY_MIN-fe096a16bc",Chưa đủ bằng chứng. B đã đánh giá hai cờ VISIBILITY_MIN là false_positive. Có bằng chứng kính che và lưới mặt để ước lượng. Chưa có reference đo vị trí dưới kính.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
+A,A8,g03-c2r,,pass,,Mặt driver khớp target được chỉ định trong gói dữ liệu. Manifest có permission_ref LaPa.,B,2026-12-08T15:16:51+08:00,"ba2e65744b4a,ed42708d4a10"
 A,A1,g03-c3,,pass,,"qc/after: 0 blocker, 0 error; normalize issues=0",A,2026-12-08,1cd8a9d3deb2
 A,A2,g03-c3,,,,,,,1cd8a9d3deb2
 A,A3,g03-c3,,fail,,"đoạn bị che 228-254 (mắt), 296-329, 360-394 (miệng) có state unknown nhưng event=false, review_reason=other thay vì occlusion - không sửa",A,2026-12-08,1cd8a9d3deb2
